@@ -1,0 +1,79 @@
+---
+title: "CP06 Statistical Analyses"
+author: "Puying Li"
+date: "2026-04-10"
+output:
+  pdf_document:
+    toc: true
+    number_sections: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(tidyverse)
+```
+
+# Introduction
+Regular physical activity is widely recognized as an important factor associated with overall health and well-being. Prior studies suggest that exercise may be linked to better physical health outcomes and improved self-rated health. In this report, I examined whether exercise participation is associated with self-reported general health among adults in New York.
+
+# Material & Methods
+## Data
+The data used in this report came from a subset of BRFSS data including adults from New York. The variables examined for this analysis were self-reported general health (GENHLTH) and exercise participation (EXERANY2). Responses such as “Refused” and “Don’t know/Not sure” were excluded from the final analysis to improve interpretability.
+
+```{r}
+brfss <- read.csv("brfss_subset_small.csv")
+head(brfss)
+names(brfss)
+```
+```{r}
+table(brfss$GENHLTH, useNA = "ifany")
+table(brfss$EXERANY2, useNA = "ifany")
+```
+
+
+```{r}
+brfss_clean <- brfss %>%
+  filter(
+    GENHLTH %in% c("Excellent", "Very good", "Good", "Fair", "Poor"),
+    EXERANY2 %in% c("Yes", "No")
+  )
+
+table(brfss_clean$GENHLTH)
+table(brfss_clean$EXERANY2)
+```
+
+
+```{r}
+table_exercise_health <- table(brfss_clean$EXERANY2, brfss_clean$GENHLTH)
+table_exercise_health
+prop.table(table_exercise_health, margin = 1)
+```
+
+```{r}
+chisq_test <- chisq.test(table_exercise_health)
+chisq_test
+```
+## Statistical Analyses
+After excluding non-informative responses, the analysis included adults in New York with valid responses for both general health and exercise participation. The distribution of self-reported general health differed across exercise groups. Among individuals who reported exercising, a higher proportion reported excellent or very good health, while those who did not exercise had higher proportions of fair or poor health.
+A chi-square test of association was conducted to examine the relationship between exercise participation and self-reported general health. The results indicated a statistically significant association between these variables ((Chi-square = 350.68, df = 4, p < 0.001)). This suggests that exercise participation is significantly associated with differences in self-reported general health.
+
+# Conclusions
+Overall, the results suggest that exercise participation is associated with self-reported general health among adults in New York. Individuals who reported exercising were more likely to report better health, while those who did not exercise were more likely to report poorer health outcomes. These findings are consistent with existing literature suggesting that physical activity is linked to improved health status.
+However, because the data are cross-sectional, causality cannot be established. Further research would be needed to determine whether increasing exercise leads to improvements in health.
+
+# Results
+
+## Visualization
+```{r}
+ggplot(brfss_clean, aes(x = EXERANY2, fill = GENHLTH)) +
+  geom_bar(position = "fill") +
+  labs(
+    title = "Self-reported general health by exercise participation",
+    x = "Exercise participation",
+    y = "Proportion",
+    fill = "General health"
+  )
+```
+
+# AI Use Disclosure Statement
+This report was developed with the assistance of ChatGPT to help debug R code and organize the structure of the analysis. The statistical approach and interpretation of results were completed by the author.
